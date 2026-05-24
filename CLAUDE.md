@@ -4,22 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Is
 
-A standalone single-file HTML POS (point-of-sale) application for managing food sales at church events. It requires no build step, no server, and no installed dependencies — open [venta_comidas_final.html](venta_comidas_final.html) directly in any modern browser.
+A standalone single-file HTML POS (point-of-sale) application for managing food sales at church events. It requires no build step, no server, and no installed dependencies — open [index.html](index.html) directly in any modern browser.
 
 ## Running the App
 
 ```
 # Just open the file in a browser — no server or install needed
-start venta_comidas_final.html        # Windows
-open venta_comidas_final.html         # macOS
-xdg-open venta_comidas_final.html     # Linux
+start index.html        # Windows
+open index.html         # macOS
+xdg-open index.html     # Linux
 ```
 
 There are no build, lint, or test commands. All manual verification is done in the browser.
 
 ## Architecture
 
-The entire application lives in **one file**: [venta_comidas_final.html](venta_comidas_final.html) (~1,350 lines of HTML + CSS + JS).
+The entire application lives in **one file**: [index.html](index.html) (~1,350 lines of HTML + CSS + JS).
 
 **External CDN dependencies (no local install):**
 - [QRCode.js v1.0.0](https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js) — QR code generation
