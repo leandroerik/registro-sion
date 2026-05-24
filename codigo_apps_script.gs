@@ -16,12 +16,12 @@
 var HOJA_VENTAS  = 'Ventas';
 var HOJA_RESUMEN = 'Resumen';
 
-var ENC_VENTAS  = ['Fecha', 'Hora', 'Cliente', 'Producto', 'Cantidad', 'Precio unit.', 'Subtotal', 'Total venta', 'ID venta'];
+var ENC_VENTAS  = ['Fecha', 'Hora', 'Cliente', 'Pago', 'Producto', 'Cantidad', 'Precio unit.', 'Subtotal', 'Total venta', 'ID venta'];
 var ENC_RESUMEN = ['Fecha', 'N° Ventas', 'Total recaudado', 'Productos vendidos'];
 
 // ── SETUP ────────────────────────────────────────────────────────
 function setup() {
-  obtenerHoja(HOJA_VENTAS,  ENC_VENTAS,  [100,70,150,160,80,100,90,100,140], '#1d4ed8');
+  obtenerHoja(HOJA_VENTAS,  ENC_VENTAS,  [100,70,150,100,160,80,100,90,100,140], '#1d4ed8');
   obtenerHoja(HOJA_RESUMEN, ENC_RESUMEN, [160,90,140,320],                   '#15803d');
   SpreadsheetApp.getUi().alert('SION configurado ✓\n\nHojas "Ventas" y "Resumen" listas.\nAhora desplegá el script como Web App.');
 }
@@ -45,9 +45,10 @@ function doPost(e) {
 
 // ── ESCRIBIR VENTA (fila por producto) ───────────────────────────
 function escribirVenta(datos) {
-  var hoja = obtenerHoja(HOJA_VENTAS, ENC_VENTAS, [100,70,150,160,80,100,90,100,140], '#1d4ed8');
+  var hoja = obtenerHoja(HOJA_VENTAS, ENC_VENTAS, [100,70,150,100,160,80,100,90,100,140], '#1d4ed8');
+  var pago = datos.pago || 'Efectivo';
   datos.lineas.forEach(function(l) {
-    hoja.appendRow([datos.fecha, datos.hora, datos.cliente, l.nom, l.qty, l.precio, l.sub, datos.total, datos.id]);
+    hoja.appendRow([datos.fecha, datos.hora, datos.cliente, pago, l.nom, l.qty, l.precio, l.sub, datos.total, datos.id]);
   });
 }
 
@@ -82,7 +83,7 @@ function escribirResumen(datos) {
 function testPost() {
   var venta = {
     id: Date.now(), fecha: 'domingo 25 de mayo', hora: '10:30', cliente: 'Prueba',
-    total: 7000,
+    pago: 'Efectivo', total: 7000,
     lineas: [{ nom: 'Empanada', qty: 3, precio: 1000, sub: 3000 },
              { nom: 'Refresco', qty: 2, precio: 2000, sub: 4000 }]
   };

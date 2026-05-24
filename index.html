@@ -18,7 +18,7 @@
   --shadow:  0 1px 4px rgba(0,0,0,.08);
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
 
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -173,18 +173,36 @@ tr:last-child td { border-bottom: none; }
   max-width: 520px;
   background: var(--white);
   border-top: 1.5px solid var(--border);
-  padding: 12px 14px;
+  padding: 10px 14px 12px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
   box-shadow: 0 -2px 10px rgba(0,0,0,.08);
   z-index: 19;
 }
+.bottom-bar .bar-top   { display: flex; align-items: center; gap: 8px; }
 .bottom-bar .total-block { flex: 1; min-width: 0; }
 .bottom-bar .lbl  { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
 .bottom-bar .amt  { font-size: 22px; font-weight: 800; line-height: 1.1; }
 .bottom-bar .btn-cancel  { padding: 13px 14px; font-size: 14px; display: inline-block; width: auto; white-space: nowrap; }
 .bottom-bar .btn-success { flex: 1.4; padding: 13px; font-size: 15px; display: inline-block; width: auto; white-space: nowrap; }
+
+/* ─ PAGO TOGGLE ──────────────────────────────────────── */
+.pago-group { display: flex; gap: 6px; }
+.pago-btn {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--white);
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.pago-btn.active { background: #eff6ff; color: var(--primary); border-color: var(--primary); }
 
 /* ─ CONFIG ───────────────────────────────────────────── */
 .config-status {
@@ -310,6 +328,27 @@ tr:last-child td { border-bottom: none; }
   word-break: break-all;
 }
 
+/* ─ RANK ROW ─────────────────────────────────────────── */
+.rank-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.rank-row:last-child { border-bottom: none; }
+.rank-qty { font-weight: 700; color: var(--primary); }
+
+/* ─ HIST CARD ────────────────────────────────────────── */
+.hist-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); }
+.hist-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hist-header:active { background: #f8f9fb; }
+.hist-detail { display: none; padding: 0 16px 14px; }
+
+/* ─ BAR ──────────────────────────────────────────────── */
+.bar-wrap { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-top: 5px; }
+.bar-fill  { height: 100%; background: var(--primary); border-radius: 2px; }
+
+/* ─ FILTRO ───────────────────────────────────────────── */
+.filtro-group { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px; }
+.filtro-group::-webkit-scrollbar { display: none; }
+.filtro-btn { flex-shrink: 0; padding: 7px 15px; border: 1.5px solid var(--border); border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--white); color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.filtro-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
 /* ─ EMPTY ────────────────────────────────────────────── */
 .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
@@ -397,7 +436,7 @@ tr:last-child td { border-bottom: none; }
       <input id="p-nom" type="text" placeholder="Ej: Empanada de pollo" autocomplete="off">
     </div>
     <div class="field">
-      <label>Precio (Bs.)</label>
+      <label>Precio ($)</label>
       <input id="p-precio" type="number" inputmode="decimal" placeholder="0.00" step="0.5" min="0.01">
     </div>
     <div class="field">
@@ -465,12 +504,18 @@ tr:last-child td { border-bottom: none; }
 
 <!-- ╔═ BARRA INFERIOR (Vender) ═══════════════════════╗ -->
 <div class="bottom-bar" id="bottom-bar" style="display:none">
-  <div class="total-block">
-    <div class="lbl">Total</div>
-    <div id="total-amt" class="amt">Bs. 0.00</div>
+  <div class="pago-group">
+    <button id="pago-efectivo"      class="pago-btn active" onclick="setPago('Efectivo')">💵 Efectivo</button>
+    <button id="pago-transferencia" class="pago-btn"        onclick="setPago('Transferencia')">🏦 Transferencia</button>
   </div>
-  <button class="btn btn-outline btn-cancel" onclick="cancelarVenta()">Cancelar</button>
-  <button class="btn btn-success" onclick="confirmarVenta()">Cobrar</button>
+  <div class="bar-top">
+    <div class="total-block">
+      <div class="lbl">Total</div>
+      <div id="total-amt" class="amt">$ 0</div>
+    </div>
+    <button class="btn btn-outline btn-cancel" onclick="cancelarVenta()">Cancelar</button>
+    <button class="btn btn-success" onclick="confirmarVenta()">Finalizar venta</button>
+  </div>
 </div>
 
 <!-- ╔═ MODAL VENTA EXITOSA ════════════════════════════╗ -->
@@ -534,10 +579,12 @@ function setFecha(val) {
   toast('Fecha de reunión: ' + formatFechaDisplay(val));
 }
 
-let prods     = cargar(K.prods)     || [];
-let ventas    = cargar(K.ventas)    || [];
-let historial = cargar(K.historial) || [];
-let carrito   = {};   // { id: qty }
+let prods        = cargar(K.prods)     || [];
+let ventas       = cargar(K.ventas)    || [];
+let historial    = cargar(K.historial) || [];
+let carrito      = {};   // { id: qty }
+let filtroMeses  = 1;    // 1=este mes, 2, 3, 6, 0=todo
+let metodoPago   = 'Efectivo';
 
 // ── PERSISTENCIA ──────────────────────────────────────────────────────────────
 function guardar(k, d) { localStorage.setItem(k, JSON.stringify(d)); }
@@ -688,10 +735,18 @@ function actualizarTotal() {
   document.getElementById('total-amt').textContent = bs(total);
 }
 
+function setPago(metodo) {
+  metodoPago = metodo;
+  document.getElementById('pago-efectivo').classList.toggle('active', metodo === 'Efectivo');
+  document.getElementById('pago-transferencia').classList.toggle('active', metodo === 'Transferencia');
+}
+
 function cancelarVenta() {
   if (!Object.keys(carrito).length && !document.getElementById('v-cliente').value) return;
   if (!confirm('¿Cancelar la venta y limpiar la selección?')) return;
   carrito = {};
+  metodoPago = 'Efectivo';
+  setPago('Efectivo');
   document.getElementById('v-cliente').value = '';
   renderVender();
   toast('Venta cancelada');
@@ -718,7 +773,8 @@ function confirmarVenta() {
     fecha: formatFechaDisplay(getFechaReunion()),
     cliente,
     lineas,
-    total
+    total,
+    pago: metodoPago
   };
 
   // descontar stock
@@ -736,6 +792,8 @@ function confirmarVenta() {
 
   mostrarModal(venta);
   carrito = {};
+  metodoPago = 'Efectivo';
+  setPago('Efectivo');
   document.getElementById('v-cliente').value = '';
 }
 
@@ -752,6 +810,9 @@ function mostrarModal(v) {
     ${lineasHtml}
     <div class="receipt-total">
       <span>Total</span><span>${bs(v.total)}</span>
+    </div>
+    <div class="receipt-row" style="margin-top:8px; font-size:13px; color:var(--muted)">
+      <span>Pago</span><span style="font-weight:700; color:var(--text)">${v.pago || 'Efectivo'}</span>
     </div>`;
 
   document.getElementById('overlay').classList.add('open');
@@ -823,19 +884,77 @@ function renderRegistros() {
       <button class="btn btn-danger" onclick="cerrarDomingo()">Cerrar domingo y archivar</button>
     </div>`;
 
-  // ── historial de domingos ──
-  if (historial.length) {
-    html += `<div style="font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">Domingos anteriores</div>`;
-    html += historial.slice().reverse().map(d => `
-      <div class="card" style="margin-bottom:10px; padding:14px 16px">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start">
-          <div>
-            <div style="font-weight:700; font-size:15px; text-transform:capitalize">${d.fecha}</div>
-            <div style="font-size:12px; color:var(--muted); margin-top:3px">${d.nVentas} venta${d.nVentas !== 1 ? 's' : ''} · ${d.productos.map(p => `${p.nom} ×${p.qty}`).join(', ')}</div>
+  // ── historial de domingos (colapsable + filtrado) ──
+  const filtrado = historialFiltrado();
+  const opciones = [
+    { label: 'Este mes', val: 1 },
+    { label: '2 meses',  val: 2 },
+    { label: '3 meses',  val: 3 },
+    { label: '6 meses',  val: 6 },
+    { label: 'Todo',     val: 0 },
+  ];
+  const filtroBtns = opciones.map(o =>
+    `<button class="filtro-btn${filtroMeses === o.val ? ' active' : ''}" onclick="setFiltro(${o.val})">${o.label}</button>`
+  ).join('');
+
+  html += `
+    <div style="font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">Domingos anteriores</div>
+    <div class="filtro-group">${filtroBtns}</div>`;
+
+  if (!filtrado.length) {
+    html += `<div class="empty" style="padding:24px 20px">No hay domingos registrados<br>en este período.</div>`;
+  } else {
+    html += filtrado.slice().reverse().map((d) => {
+      const realIdx = historial.indexOf(d);
+      const prodRows = [
+        ...(d.productos || []).map(p =>
+          `<div class="rank-row"><span>${p.nom}</span><span class="rank-qty">×${p.qty} vendido${p.qty !== 1 ? 's' : ''}</span></div>`
+        ),
+        ...(d.sobrantes || []).map(p =>
+          `<div class="rank-row"><span style="color:var(--danger)">${p.nom}</span><span style="font-weight:700; color:var(--danger)">×${p.qty} sin vender</span></div>`
+        )
+      ].join('') || `<div style="color:var(--muted); font-size:13px">Sin detalle</div>`;
+      return `
+        <div class="hist-card" style="margin-bottom:10px; overflow:hidden">
+          <div class="hist-header" onclick="toggleHistorial(${realIdx})">
+            <div>
+              <div style="font-weight:700; font-size:15px; text-transform:capitalize">${d.fecha}</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px">${d.nVentas} venta${d.nVentas !== 1 ? 's' : ''}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px">
+              <span style="font-weight:800; font-size:17px; color:var(--primary)">${bs(d.total)}</span>
+              <span id="hist-arrow-${realIdx}" style="color:var(--muted); font-size:12px">▼</span>
+            </div>
           </div>
-          <div style="font-weight:800; font-size:17px; color:var(--primary); white-space:nowrap; margin-left:12px">${bs(d.total)}</div>
-        </div>
-      </div>`).join('');
+          <div id="hist-detail-${realIdx}" class="hist-detail">
+            <div style="border-top:1px solid var(--border); padding-top:10px">${prodRows}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── productos más vendidos (respeta el filtro) ──
+  const masVendidos = calcMasVendidos(filtrado);
+  if (masVendidos.length) {
+    const top = masVendidos.slice(0, 8);
+    const maxQty = top[0][1];
+    const rankItems = top.map(([nom, qty], i) => {
+      const pct = Math.round((qty / maxQty) * 100);
+      return `
+        <div style="padding:10px 0; border-bottom:1px solid var(--border)">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div style="display:flex; align-items:center; gap:8px">
+              <span style="font-size:11px; font-weight:800; color:var(--muted); min-width:18px">#${i+1}</span>
+              <span style="font-weight:700">${nom}</span>
+            </div>
+            <span style="font-weight:800; color:var(--primary)">×${qty}</span>
+          </div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join('');
+    html += `
+      <div style="font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:18px 0 10px">Más vendidos</div>
+      <div class="card" style="padding:4px 16px 2px">${rankItems}</div>`;
   }
 
   el.innerHTML = html;
@@ -877,6 +996,42 @@ function copiarResumen() {
   navigator.clipboard.writeText(txt)
     .then(() => toast('Resumen copiado'))
     .catch(() => toast('No se pudo copiar — selecciónalo manualmente'));
+}
+
+function setFiltro(n) {
+  filtroMeses = n;
+  renderRegistros();
+}
+
+function historialFiltrado() {
+  if (filtroMeses === 0) return historial;
+  const ahora = new Date();
+  const desde = new Date(ahora.getFullYear(), ahora.getMonth() - (filtroMeses - 1), 1);
+  return historial.filter(d => {
+    if (!d.fechaKey) return true;
+    const [y, m, day] = d.fechaKey.split('-').map(Number);
+    return new Date(y, m - 1, day) >= desde;
+  });
+}
+
+function toggleHistorial(idx) {
+  const detail = document.getElementById('hist-detail-' + idx);
+  const arrow  = document.getElementById('hist-arrow-' + idx);
+  if (!detail) return;
+  const open = detail.style.display !== 'none';
+  detail.style.display = open ? 'none' : 'block';
+  arrow.textContent = open ? '▼' : '▲';
+}
+
+function calcMasVendidos(hist) {
+  const ranking = {};
+  (hist || historial).forEach(d => (d.productos || []).forEach(p => {
+    ranking[p.nom] = (ranking[p.nom] || 0) + p.qty;
+  }));
+  ventas.forEach(v => (v.lineas || []).forEach(l => {
+    ranking[l.nom] = (ranking[l.nom] || 0) + l.qty;
+  }));
+  return Object.entries(ranking).sort((a, b) => b[1] - a[1]);
 }
 
 function renderConfig() {
@@ -925,38 +1080,40 @@ function enviarASheets(venta) {
 
 // ── CERRAR DOMINGO ────────────────────────────────────────────────────────────
 function cerrarDomingo() {
-  const label = ventas.length ? `Esto archivará ${ventas.length} venta(s) en el historial y restablecerá el stock.` : 'No hay ventas. Solo se restablecerá el stock.';
+  const label = ventas.length
+    ? `Esto archivará ${ventas.length} venta(s). Los productos se eliminarán y quedará registrado lo que sobró.`
+    : 'No hay ventas. Los productos se eliminarán y quedará registrado el sobrante.';
   if (!confirm(`¿Cerrar el domingo y limpiar para la próxima reunión?\n${label}`)) return;
 
-  if (ventas.length) {
-    // agregar producto totales vendidos
-    const prodMap = {};
-    ventas.forEach(v => v.lineas.forEach(l => {
-      prodMap[l.nom] = (prodMap[l.nom] || 0) + l.qty;
-    }));
-    const productos = Object.entries(prodMap).map(([nom, qty]) => ({ nom, qty }));
+  // calcular vendidos y sobrantes
+  const prodMap = {};
+  ventas.forEach(v => v.lineas.forEach(l => {
+    prodMap[l.nom] = (prodMap[l.nom] || 0) + l.qty;
+  }));
+  const productos  = Object.entries(prodMap).map(([nom, qty]) => ({ nom, qty }));
+  const sobrantes  = prods.filter(p => p.cant > 0).map(p => ({ nom: p.nom, qty: p.cant }));
 
-    const dia = {
-      fecha:    getFechaReunion() ? formatFechaDisplay(getFechaReunion()) : ventas[0].fecha,
-      fechaKey: getFechaReunion() || toDateStr(new Date()),
-      nVentas:  ventas.length,
-      total:    ventas.reduce((s, v) => s + v.total, 0),
-      productos
-    };
+  const dia = {
+    fecha:    getFechaReunion() ? formatFechaDisplay(getFechaReunion()) : (ventas[0]?.fecha || ''),
+    fechaKey: getFechaReunion() || toDateStr(new Date()),
+    nVentas:  ventas.length,
+    total:    ventas.reduce((s, v) => s + v.total, 0),
+    productos,
+    sobrantes
+  };
 
-    historial.push(dia);
-    guardar(K.historial, historial);
-    enviarResumenASheets(dia);
-  }
+  historial.push(dia);
+  guardar(K.historial, historial);
+  if (ventas.length) enviarResumenASheets(dia);
 
   ventas = [];
-  prods.forEach(p => { p.cant = p.cantOrig; });
+  prods  = [];     // eliminar todos los productos
+  carrito = {};
   guardar(K.ventas, ventas);
   guardar(K.prods, prods);
-  carrito = {};
   renderProductos();
   renderRegistros();
-  toast('Domingo cerrado y archivado');
+  toast('Domingo cerrado — productos eliminados');
 }
 
 function enviarResumenASheets(dia) {
